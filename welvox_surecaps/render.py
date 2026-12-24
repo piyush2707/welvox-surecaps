@@ -1,6 +1,6 @@
 """Burn captions into a video.
 
-usage: python -m welvox_surecaps.render <video> <words.json> <out.mp4> [--font FONT_FILE] [--y 0.64] [--force] [--face]
+usage: python -m welvox_surecaps.render <video> <words.json> <out.mp4> [--font FONT_FILE] [--y 0.64] [--force] [--face] [--style plain|boxed]
 
 The video's picture and sound are copied as they are. Only the captions are drawn on top.
 """
@@ -34,7 +34,7 @@ def video_size(path):
     return width, height
 
 
-def render(video, words_path, out, font=DEFAULT_FONT, y=0.64, force=False, face=False):
+def render(video, words_path, out, font=DEFAULT_FONT, y=0.64, force=False, face=False, style="plain"):
     check_tools()
     captions = group(load_words(words_path))
     if not captions:
@@ -49,7 +49,7 @@ def render(video, words_path, out, font=DEFAULT_FONT, y=0.64, force=False, face=
 
     with tempfile.TemporaryDirectory() as tmp:
         ass_path = os.path.join(tmp, "captions.ass")
-        write_ass(captions, ass_path, font, width=width, height=height, y=y)
+        write_ass(captions, ass_path, font, width=width, height=height, y=y, style=style)
         # FFmpeg needs ':' and '\' escaped inside a filter path
         escaped = ass_path.replace("\\", "/").replace(":", r"\:")
         subprocess.run(
@@ -71,9 +71,11 @@ def main():
     p.add_argument("--y", type=float, default=0.64, help="caption height, 0 (top) to 1 (bottom)")
     p.add_argument("--force", action="store_true", help="render even if the checks find problems")
     p.add_argument("--face", action="store_true", help="move captions away from the speaker's face")
+    p.add_argument("--style", default="plain", choices=["plain", "boxed"], help="caption look")
     args = p.parse_args()
 
-    out, count = render(args.video, args.words, args.out, args.font, args.y, args.force, args.face)
+    out, count = render(args.video, args.words, args.out, args.font, args.y,
+                        args.force, args.face, args.style)
     print(f"Done: {out} ({count} captions)")
 
 
