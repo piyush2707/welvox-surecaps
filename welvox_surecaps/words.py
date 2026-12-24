@@ -1,8 +1,9 @@
 """Read word timings and group them into captions.
 
 Input is a JSON list like:
-    [{"w": "Hello", "s": 0.21, "e": 0.48}, ...]
-where "s" and "e" are the start and end of the word in seconds.
+    [{"w": "Hello", "s": 0.21, "e": 0.48, "k": true}, ...]
+where "s" and "e" are the start and end of the word in seconds,
+and "k" marks a key word to highlight (optional).
 """
 import json
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ class Word:
     text: str
     start: float
     end: float
+    key: bool = False
 
 
 @dataclass
@@ -39,7 +41,8 @@ def load_words(path):
     words = []
     for number, item in enumerate(raw, 1):
         try:
-            word = Word(str(item["w"]).strip(), float(item["s"]), float(item["e"]))
+            word = Word(str(item["w"]).strip(), float(item["s"]), float(item["e"]),
+                        bool(item.get("k", False)))
         except (KeyError, TypeError, ValueError):
             raise ValueError(f"word {number} needs 'w', 's' and 'e': {item!r}")
         if word.end < word.start:
