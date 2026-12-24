@@ -1,6 +1,6 @@
 """Burn captions into a video.
 
-usage: python -m welvox_surecaps.render <video> <words.json> <out.mp4> [--font FONT_FILE] [--y 0.64] [--force]
+usage: python -m welvox_surecaps.render <video> <words.json> <out.mp4> [--font FONT_FILE] [--y 0.64] [--force] [--face]
 
 The video's picture and sound are copied as they are. Only the captions are drawn on top.
 """
@@ -13,6 +13,7 @@ import tempfile
 from welvox_surecaps.words import load_words, group
 from welvox_surecaps.ass import write_ass
 from welvox_surecaps.check import check_captions
+from welvox_surecaps.face import caption_y, face_for_video
 
 DEFAULT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
@@ -33,12 +34,14 @@ def video_size(path):
     return width, height
 
 
-def render(video, words_path, out, font=DEFAULT_FONT, y=0.64, force=False):
+def render(video, words_path, out, font=DEFAULT_FONT, y=0.64, force=False, face=False):
     check_tools()
     captions = group(load_words(words_path))
     if not captions:
         raise SystemExit("No words found, so there is nothing to caption.")
     width, height = video_size(video)
+    if face:
+        y = caption_y(face_for_video(video), default=y)
 
     problems = check_captions(captions, font, width=width, height=height)
     if problems and not force:
@@ -67,9 +70,10 @@ def main():
     p.add_argument("--font", default=DEFAULT_FONT, help="path to a .ttf font file")
     p.add_argument("--y", type=float, default=0.64, help="caption height, 0 (top) to 1 (bottom)")
     p.add_argument("--force", action="store_true", help="render even if the checks find problems")
+    p.add_argument("--face", action="store_true", help="move captions away from the speaker's face")
     args = p.parse_args()
 
-    out, count = render(args.video, args.words, args.out, args.font, args.y, args.force)
+    out, count = render(args.video, args.words, args.out, args.font, args.y, args.force, args.face)
     print(f"Done: {out} ({count} captions)")
 
 
