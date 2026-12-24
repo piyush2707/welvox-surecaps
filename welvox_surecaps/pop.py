@@ -1,14 +1,17 @@
 """The "pop" caption look: coloured blocks with black outlines and hard shadows.
 
-Each word pops in at the moment it is spoken. Key words get a purple block.
+Each word pops in at the moment it is spoken. Key words get a purple block with a star.
 Long captions wrap into rows. Every word has its place from the start, so words
 do not jump around when they appear.
 This module draws one frame at a time as a transparent image, so FFmpeg can lay it over the video.
 """
+import math
+
 from PIL import Image, ImageDraw, ImageFont
 
 BLOCK_COLOURS = [(198, 255, 61), (255, 214, 10), (255, 143, 216), (255, 255, 255)]
 KEY_COLOUR = (138, 60, 255)
+STAR_COLOUR = (255, 214, 10)
 INK = (17, 17, 17)
 
 
@@ -16,6 +19,21 @@ def _ease_out_back(p):
     """0 to 1 with a small overshoot, so a word lands with a bounce."""
     c = 1.70158
     return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+
+
+def _star_points(cx, cy, outer, inner):
+    """Points of a five-pointed star centred on (cx, cy)."""
+    pts = []
+    for i in range(10):
+        r = outer if i % 2 == 0 else inner
+        a = -math.pi / 2 + i * math.pi / 5
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def _pad(font):
+    size = font.size
+    return int(size * 0.5), int(size * 0.28)
 
 
 def _layout(words, font, max_width, gap):
@@ -41,11 +59,6 @@ def _layout(words, font, max_width, gap):
     if row:
         rows.append(row)
     return rows
-
-
-def _pad(font):
-    size = font.size
-    return int(size * 0.5), int(size * 0.28)
 
 
 def draw_pop_frame(caption, t, width, height, font_path, y=0.64, pop_time=0.18):
@@ -99,6 +112,12 @@ def draw_pop_frame(caption, t, width, height, font_path, y=0.64, pop_time=0.18):
             draw.rounded_rectangle([left, top, left + sw, top + sh],
                                    radius=int(size * 0.2), fill=fill + (255,),
                                    outline=INK, width=border)
+
+            if word.key and scale > 0.6:
+                r_star = int(size * 0.32) * scale
+                sx, sy = left + sw - size * 0.05, top + size * 0.02
+                draw.polygon(_star_points(sx, sy, r_star, r_star * 0.45), fill=STAR_COLOUR + (255,),
+                             outline=INK, width=border)
 
             if scale > 0.6:
                 text_layer = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
