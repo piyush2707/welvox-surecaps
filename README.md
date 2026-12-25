@@ -133,4 +133,4 @@ SKILL.md         Claude skill instructions
 
 The idea of caption styles driven by the video's own clock came from the open-source project claude-caption-styles by Vibha Ramprakash. The code in this project is new, and it doesn't copy that project's code.
 
-The bundled fonts and face detector come from their own open-source projects. The Hindi test font is Noto Sans Devanagari under the SIL Open Font License. The face detector is an OpenCV Haar cascade under the Apache 2.0 licence.
+The Hindi test font is Noto Sans Devanagari, under the SIL Open Font License. The face detector is OpenCV's Haar cascade file, `haarcascade_frontalface_default.xml`, which is under the Intel licence for OpenCV, a BSD-style licence. Its original licence notice is kept at the top of the file.
